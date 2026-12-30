@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlcoTracker</title>
+<meta name="description" content="Log drinks and estimate when your blood alcohol is under the Danish driving limit.">
+<meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11161d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>AlcoTracker</h1>
+  <button id="openProfile" class="quiet">Your details</button>
+</header>
+
+<main>
+  <section id="hero" aria-live="polite">
+    <div class="sign" id="sign"><span id="signValue">0.00</span><small>‰</small></div>
+    <div class="verdict">
+      <p id="verdictLabel"></p>
+      <p id="verdictTime"></p>
+      <p id="verdictNote"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Add a drink</h2>
+    <div id="again"></div>
+    <div id="tiles"></div>
+  </section>
+
+  <section id="chartSection" hidden>
+    <h2>Your curve</h2>
+    <div class="legend">
+      <span><i class="k-cautious"></i>Cautious</span>
+      <span><i class="k-typical"></i>Typical</span>
+      <span><i class="k-limit"></i>Limit</span>
+    </div>
+    <div id="chart"></div>
+    <p id="readout"></p>
+    <dl id="stats"></dl>
+  </section>
+
+  <section>
+    <h2 id="logTitle">Drinks</h2>
+    <ul id="log"></ul>
+    <details id="earlier" hidden>
+      <summary>Earlier drinks</summary>
+      <ul id="earlierLog"></ul>
+    </details>
+  </section>
+
+  <details class="about">
+    <summary>How the estimate works</summary>
+    <p>The app uses the Widmark formula: grams of alcohol divided by your weight and share of body water, minus what you burn off per hour.</p>
+    <p>The large number and time are <b>cautious</b>: 0.10 ‰ burned per hour and 10% less body water. <b>Typical</b> uses 0.15 ‰ per hour, which is what most people burn.</p>
+    <p>Some people are slower than even the cautious figure, and illness, medicine and poor sleep also matter. The only way to know your level is to measure it.</p>
+    <p>The Danish limit is 0.5 ‰, or 0.2 ‰ during the first three years with a licence. You can be punished below the limit too, if you can't drive safely.</p>
+    <p>Everything you enter stays on this device.</p>
+  </details>
+</main>
+
+<dialog id="drinkDialog" aria-labelledby="drinkTitle">
+  <form method="dialog" id="drinkForm">
+    <h2 id="drinkTitle"></h2>
+    <div class="chips" id="sizes"></div>
+    <div class="pair">
+      <label>Volume (cl)<input id="cl" type="number" inputmode="decimal" min="0.5" max="300" step="any" required></label>
+      <label>Strength (%)<input id="abv" type="number" inputmode="decimal" min="0.1" max="96" step="any" required></label>
+    </div>
+    <h3>When did you finish it?</h3>
+    <div class="clock">
+      <button type="button" data-step="-5" aria-label="5 minutes earlier">−5</button>
+      <div><input id="time" type="time" aria-label="Time" required><span id="timeNote"></span></div>
+      <button type="button" data-step="5" aria-label="5 minutes later">+5</button>
+    </div>
+    <div class="chips" id="agoChips"></div>
+    <p id="impact" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" id="deleteDrink" class="quiet danger">Delete</button>
+      <button type="button" class="quiet" data-close>Cancel</button>
+      <button id="saveDrink" class="primary"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="profileDialog" aria-labelledby="profileTitle">
+  <form method="dialog" id="profileForm">
+    <h2 id="profileTitle">Your details</h2>
+    <fieldset class="segmented">
+      <legend>Sex</legend>
+      <label><input type="radio" name="sex" value="female" required><span>Female</span></label>
+      <label><input type="radio" name="sex" value="male"><span>Male</span></label>
+    </fieldset>
+    <label>Weight (kg)<input name="weight" type="number" inputmode="decimal" min="35" max="300" step="any" required></label>
+    <div class="pair">
+      <label>Height (cm), optional<input name="height" type="number" inputmode="numeric" min="120" max="230"></label>
+      <label>Age, optional<input name="age" type="number" inputmode="numeric" min="16" max="110"></label>
+    </div>
+    <p class="hint">Fill in both height and age for a better estimate if you're heavy for your height.</p>
+    <fieldset class="segmented">
+      <legend>How long have you had your licence?</legend>
+      <label><input type="radio" name="limit" value="0.2" required><span>Under 3 years<small>0.2 ‰ limit</small></span></label>
+      <label><input type="radio" name="limit" value="0.5"><span>3 years or more<small>0.5 ‰ limit</small></span></label>
+    </fieldset>
+    <p class="hint">This is an estimate, not a measurement. It can't prove you're fit to drive.</p>
+    <div class="actions">
+      <button type="button" class="quiet" data-close>Cancel</button>
+      <button class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
