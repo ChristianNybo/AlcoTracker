@@ -28,4 +28,4 @@ No build step or dependencies.
     npm start   # http://localhost:8000
     npm test
 
-GitHub Pages serves the `main` branch root as is.
+Pushing to `main` runs the tests and publishes to GitHub Pages (`.github/workflows/deploy.yml`).
